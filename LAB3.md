@@ -294,10 +294,10 @@ Confirm that the UE successfully registers again and that Ping works.
 - The UE registered successfully with the original IMSI, established its PDU Session, and successfully pinged the External DN.
 
 Evidence of `--uicc0.imsi 001010000000099`, 
-![alt text](image/LAB3/image-48.png)
+![alt text](image/LAB3/Task5-Step3-1.png)
 
 Evidence of `--uicc0.imsi 001010000000001`,
-![alt text](image/LAB3/image-49.png)
+![alt text](image/LAB3/Task5-Step3-2.png)
 
 Submit evidence from both the failed and recovered connections.
 

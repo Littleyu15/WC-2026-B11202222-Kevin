@@ -89,7 +89,7 @@ grep -nE \
   targets/PROJECTS/GENERIC-NR-5GC/CONF/gnb-cu.sa.f1.conf \
   targets/PROJECTS/GENERIC-NR-5GC/CONF/gnb-du.sa.band78.106prb.rfsim.pci0.conf
 ```
-![alt text](image/LAB4/image-50.png)
+![alt text](image/LAB4/Task1-Step2.png)
 **Record:** 
 - The CU F1 addresses: 127.0.0.3
 - The DU F1 addresses: 127.0.0.4 
