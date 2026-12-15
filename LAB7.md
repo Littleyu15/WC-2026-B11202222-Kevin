@@ -272,13 +272,13 @@ grep -nE 'gNB_ID|mcc =|mnc =|near_ric_ip_addr|sm_dir' ci-scripts/conf_files/gnb.
 
 Complete the table:
 
-![alt text](image/image.png)
+![alt text](image/LAB7/task1-step1-configured-identity.png)
 
 ```text
-gNB_ID (hexadecimal) = ______
-MCC = ______    MNC = ______
-Near-RT RIC IP = ______
-SM library path = ______
+gNB_ID (hexadecimal) = 0xe00
+MCC = 1    MNC = 1
+Near-RT RIC IP = 127.0.0.1
+SM library path = /usr/local/lib/flexric/
 ```
 
 The gNB ID is hexadecimal, but the RIC and xApp print it in decimal. Convert it
@@ -289,11 +289,13 @@ printf '%d\n' 0xe00
 ```
 
 ```text
-gNB_ID in decimal = ___3584___
+gNB_ID in decimal = 3584
 ```
 
 Briefly answer: how do a hexadecimal gNB ID and a decimal RIC Node ID identify
 the same gNB?
+
+**回答：**十六進位與十進位只是同一個數值的不同表示法。`0xe00` 轉成十進位是 `3584`，因此 gNB 設定中的 `gNB_ID = 0xe00` 與 RIC/xApp 顯示的 Node ID `3584` 指的是同一個 gNB。
 
 Scoring: completed table, 3 points; conversion command and output, 2 points;
 explanation, 3 points.
@@ -309,15 +311,17 @@ Find and record:
 
 |E2 Node|E2 Agent|E2 SETUP|
 |---|---|---|
-|![alt text](image/image-2.png)|![alt text](image/image-1.png)|![alt text](image/image-3.png)|
+|![alt text](image/LAB7/task1-step2-e2-node-info.png)|![alt text](image/LAB7/task1-step2-e2-agent-initialization.png)|![alt text](image/LAB7/task1-step2-e2-setup-tx-rx.png)|
 ```text
-E2 Agent initialization: RIC address and port = ______
-Line showing E2 SETUP-REQUEST tx = line ______
-Line showing E2 SETUP RESPONSE rx = line ______
+E2 Agent initialization: RIC address and port = 127.0.0.1:36421
+Line showing E2 SETUP-REQUEST tx = **請補上含行號的 gNB log 截圖**
+Line showing E2 SETUP RESPONSE rx = **請補上含行號的 gNB log 截圖**
 ```
 
 Submit one screenshot showing both the `tx` and the `rx` line. Briefly answer:
 from the gNB's point of view, what do `tx` and `rx` mean here?
+
+**回答：**`tx` 是 gNB 的 E2 Agent 將 E2 Setup Request 傳送給 Near-RT RIC；`rx` 是 gNB 收到 RIC 回傳的 E2 Setup Response。兩者合起來表示 gNB 已完成 E2 Setup 的請求與回應交換。
 
 Scoring: screenshot, 3 points; three fields, 2 points; explanation, 3 points.
 
@@ -330,23 +334,23 @@ grep -naEi 'E2[ _-]SETUP[ _-]REQUEST|Accepting RAN function' lab7-artifacts/ric.
 
 Record:
 
-![alt text](image/image-4.png)
+![alt text](image/LAB7/task1-step3-ric-e2-setup.png)
 ```text
-RIC E2 SETUP-REQUEST rx = line ______
-PLMN reported by the RIC = ______
-Node ID reported by the RIC = ______
-RAN type reported by the RIC = ______
-One accepted RAN Function = ______
+RIC E2 SETUP-REQUEST rx = line 16
+PLMN reported by the RIC = 1.1
+Node ID reported by the RIC = 3584
+RAN type reported by the RIC = ngran_gNB
+One accepted RAN Function = ID 2, ORAN-E2SM-KPM
 ```
 
 Complete this table:
 
 | E2 Setup event | Which log proves it | What it establishes |
 |---|---|---|
-| gNB transmits E2 Setup Request | | |
-| RIC receives E2 Setup Request | | |
-| RIC accepts advertised RAN Function(s) | | |
-| gNB receives E2 Setup Response | | |
+| gNB transmits E2 Setup Request | `gnb.log`：`E2 SETUP-REQUEST tx`（請補含行號截圖） | gNB 已發出 E2 Setup Request |
+| RIC receives E2 Setup Request | `ric.log:16`：`E2 SETUP-REQUEST rx from PLMN 1.1 Node ID 3584` | RIC 已收到並識別此 gNB |
+| RIC accepts advertised RAN Function(s) | `ric.log:17`：`Accepting RAN function ID 2 with def = ORAN-E2SM-KPM` | RIC 接受 gNB 公告的 KPM Service Model |
+| gNB receives E2 Setup Response | `gnb.log`：`E2 SETUP RESPONSE rx`（請補含行號截圖） | gNB 收到 RIC 的 Setup Response，雙方完成 E2 Setup |
 
 Briefly answer:
 
@@ -354,6 +358,11 @@ Briefly answer:
    Step 1? What does that match prove?
 2. Why is the gNB-side `tx` line alone not sufficient to prove that E2 Setup
    completed?
+
+**回答：**
+
+1. 相符，RIC log 的 Node ID 是 `3584`，與 `0xe00` 轉成十進位後的 `3584` 相同。這證明 RIC 收到的是同一個 gNB，而不是另一個節點。
+2. `tx` 只證明 gNB 已送出 Request，不能證明 RIC 已收到、接受能力或回傳 Response；必須同時有 RIC 接收/接受紀錄及 gNB 收到 Response 的紀錄。
 
 Scoring: screenshot, 2 points; five fields, 2 points; completed table, 2 points;
 two explanations, 3 points.
@@ -383,11 +392,11 @@ Highlight each one.
 
 Record:
 
-![alt text](image/image-5.png)
+![alt text](image/LAB7/task2-step1-xapp-e42-node-discovery.png)
 ```text
-Connected E2 nodes = ______
-nb_id reported by the xApp = ______
-Supported RAN Function IDs = ______
+Connected E2 nodes = 1
+nb_id reported by the xApp = 3584
+Supported RAN Function IDs = 2, 3, 142, 143, 144, 145, 146
 ```
 
 Briefly answer below the screenshot:
@@ -396,6 +405,11 @@ Briefly answer below the screenshot:
    does this one configured value now appear in?
 2. The xApp connects to the RIC, not to the gNB. Why? Name the interface at
    each end.
+
+**回答：**
+
+1. 相符；`nb_id = 3584` 同時出現在 gNB 設定 (`gNB_ID = 0xe00`)、RIC log（Node ID 3584）及 xApp 的 E2 node info 中。
+2. xApp 使用 E42 介面連到 Near-RT RIC；gNB 的 E2 Agent 則使用 E2 介面連到 Near-RT RIC。xApp 不直接連接 gNB，而由 RIC 作為 E2 節點的管理與訊息轉送中心。
 
 Scoring: screenshot with four items, 12 points; two explanations, 3 points.
 
@@ -438,10 +452,10 @@ echo "$UE_IP"
 ```
 
 
-![alt text](image/image-6.png)
+![alt text](image/LAB7/task4-step1-network-addresses.png)
 ```text
-External DN IP = ______
-UE IP = ______
+External DN IP = 192.168.70.135
+UE IP = 10.0.0.2
 ```
 
 > **Both variables exist only in the terminal that set them.** The `iperf3`
@@ -504,10 +518,10 @@ Find lines equivalent to:
 ```
 
 Record:
-
+![alt text](image/LAB7/task3-step1-kpm-subscription.png)
 ```text
-RAN_FUNC_ID used = ______
-Which Service Model is that ID? = ______
+RAN_FUNC_ID used = 2
+Which Service Model is that ID? = ORAN-E2SM-KPM
 ```
 
 Submit one screenshot containing both lines. Seeing more than one
@@ -517,12 +531,14 @@ report style.
 Briefly answer: in Task 1 the RIC accepted this RAN Function during E2 Setup.
 What does the subscription here add that E2 Setup did not already prove?
 
+**回答：**E2 Setup 只證明 gNB 公告並由 RIC 接受 KPM Service Model；Subscription Request/Response 則證明 xApp 已針對 RAN Function ID 2 建立實際的 KPM 報告訂閱，並得到 RIC 的接受。
+
 Scoring: screenshot, 4 points; two fields, 2 points; explanation, 4 points.
 
 ### Step 2: KPM Indication evidence — 10 points
 
 Find one **UE-level** report containing:
-
+![alt text](image/LAB7/task3-step2-kpm-indication.png)
 ```text
 KPM ind_msg ...
 UE ID type = ...
@@ -541,6 +557,11 @@ Briefly answer:
    Response alone does not?
 2. Which two KPI values did you pick, and what does each measure?
 
+**回答：**
+
+1. Subscription Response 只證明訂閱已被接受；KPM Indication 表示 RIC 已實際收到 gNB 的量測並將報告送到 xApp，證明資料平面的監測流程確實運作。
+2. 選用 `DRB.UEThpDl` 與 `DRB.UEThpUl`，分別表示 UE 的下行及上行資料吞吐量。
+
 Scoring: screenshot, 4 points; two explanations, 6 points.
 
 ## 10. Task 4: Idle, DL and UL Comparison — 25 points
@@ -554,9 +575,9 @@ Select one representative UE-level report per condition and complete:
 
 | Condition | `DRB.UEThpDl` | `DRB.UEThpUl` | `RRU.PrbTotDl` | `RRU.PrbTotUl` | Report number |
 |---|---:|---:|---:|---:|---:|
-| Idle | | | | | |
-| DL (`-R`) | | | | | |
-| UL (no `-R`) | | | | | |
+| Idle | 300.08 kbps | 1106.03 kbps | 1% | 1% | 60 |
+| DL (`-R`) | 4430.73 kbps | 166.29 kbps | 57% | 2% | 20 |
+| UL (no `-R`) | 263.03 kbps | 4801.22 kbps | 1% | 90% | 67 |
 
 Scoring: completed table with three conditions, 7 points; report numbers
 identified, 3 points.
@@ -567,15 +588,21 @@ Submit one screenshot of a UE-level KPM report taken during the DL run, plus
 the matching iperf3 summary. Briefly explain which values show that the
 direction is downlink.
 
+**回答：**DL 樣本的 `DRB.UEThpDl = 4430.73 kbps` 明顯高於 `DRB.UEThpUl = 166.29 kbps`，且 `RRU.PrbTotDl = 57%` 高於 `RRU.PrbTotUl = 2%`；這與 `iperf3 -R` 的下行流量相符。**請補上對應的 iperf3 summary 截圖。**
+![alt text](image/LAB7/task4-step2-downlink-kpm.png)
 ### Step 3: Uplink evidence — 6 points
-
+![alt text](image/LAB7/task4-step3-uplink-kpm.png)
 Submit one screenshot of a UE-level KPM report taken during the UL run, plus
 the matching iperf3 summary. Briefly explain which values show that the
 direction is uplink.
 
+**回答：**UL 樣本的 `DRB.UEThpUl = 4801.22 kbps` 明顯高於 `DRB.UEThpDl = 263.03 kbps`，且 `RRU.PrbTotUl = 90%` 高於 `RRU.PrbTotDl = 1%`；這與未使用 `-R` 的上行流量相符。**請補上對應的 iperf3 summary 截圖。**
+
 ### Step 4: Comparison — 3 points
 
 Compare the three rows. State which KPI changed most clearly in each direction.
+
+**回答：**下行流量時，`DRB.UEThpDl` 與 `RRU.PrbTotDl` 明顯上升；上行流量時，`DRB.UEThpUl` 與 `RRU.PrbTotUl` 明顯上升。Idle 時兩個方向的吞吐量與 PRB 使用率都維持在較低值。
 
 Two results are expected and are not errors:
 
@@ -613,16 +640,32 @@ You may draw by hand or use Mermaid, draw.io, or another tool.
 Scoring: correct order, 3 points; correct directions and endpoints, 2 points;
 evidence labelled on every message, 2 points.
 
+```mermaid
+sequenceDiagram
+    participant X as KPM xApp
+    participant R as Near-RT RIC
+    participant G as gNB (E2 Agent)
+
+    G->>R: E2 Setup Request<br/>gnb.log, tx（請補行號）
+    R->>G: E2 Setup Response<br/>gnb.log, rx（請補行號）
+    X->>R: E42 Setup Request<br/>xapp-hw.log（請補含行號截圖）
+    R->>X: E42 Setup Response<br/>xapp-hw.log（請補含行號截圖）
+    X->>R: RIC Subscription Request (RAN_FUNC_ID 2)<br/>xapp-kpm.log:26
+    R->>X: RIC Subscription Response<br/>xapp-kpm.log:27
+    R-->>X: RIC Indication carrying a KPM report (periodic)<br/>xapp-kpm.log:778 或 239 或 756
+    X-->>G: RIC Control Request（本次未發生）<br/>不存在；未找到對應 log
+```
+
 ### Step 2: Separate capability, data and control — 5 points
 
 Complete this table. Every row needs a specific log line as evidence.
 
 | Claim | True in this lab? | Your evidence |
 |---|---|---|
-| The gNB supports the KPM Service Model | | |
-| The RIC knows this gNB exists | | |
-| An xApp receives KPM measurements from this gNB | | |
-| An xApp changed the gNB scheduler | | |
+| The gNB supports the KPM Service Model | 是 | `ric.log:17`：`Accepting RAN function ID 2 with def = ORAN-E2SM-KPM` |
+| The RIC knows this gNB exists | 是 | `ric.log:16`：收到 PLMN `1.1`、Node ID `3584` 的 E2 Setup Request |
+| An xApp receives KPM measurements from this gNB | 是 | `xapp-kpm.log:778`：`KPM ind_msg`，包含 UE ID 與 KPM KPI |
+| An xApp changed the gNB scheduler | 否 | 三份 log 均未出現 `RIC CONTROL REQUEST` 或 scheduler/resource-allocation change；只有 KPM subscription/indication |
 
 ### Step 3: The message that never appeared — 3 points
 
@@ -633,6 +676,8 @@ to show that it did not occur in your run.
 Briefly answer: which log line proves that KPM data reached the xApp, and which
 **absent** event proves that no RAN control took place? Explain why the absence
 of that event is legitimate evidence in this lab.
+
+**回答：**`xapp-kpm.log:778` 的 `KPM ind_msg`（或任一 UE-level indication）證明 KPM 資料已到達 xApp。沒有出現 `RIC Control Request`／`RIC Control Acknowledge` 及任何 scheduler 或 resource-allocation change，證明本次沒有 RAN control。這是合法證據，因為本實驗的 xApp 是 KPM monitoring xApp，只建立 Subscription 並接收 Indication，實驗說明也明確不包含控制 gNB scheduler 的操作。
 
 ## 12. Total
 
